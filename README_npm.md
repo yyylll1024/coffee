@@ -1,148 +1,53 @@
-<h1 align="center">MiMoCode</h1>
+<h1 align="center">☕ coffee code</h1>
 
-<p align="center"><strong>MiMo Code: Where Models and Agents Co-Evolve</strong></p>
+<p align="center"><strong>喝个下午茶 — AI copilot for collaborative test-case generation</strong></p>
 
 <p align="center">
-  <a href="https://mimo.xiaomi.com/en/mimocode">Website</a> | <a href="https://mimo.xiaomi.com/en/blog/mimo-code-long-horizon">Blog</a> | <a href="https://github.com/XiaomiMiMo/MiMo-Code">GitHub</a>
+  <a href="https://github.com/yyylll1024/coffee">GitHub</a>
 </p>
 
 ---
 
-MiMoCode is a terminal-native AI coding assistant. It can read and write code, run commands, manage Git, and use a persistent memory system to keep a deep understanding of your project across sessions while continuously improving itself.
+**coffee code** is a terminal-native AI assistant focused on generating ready-to-use test cases under a test expert's review. It reads and writes code, runs commands, manages Git, and keeps a deep understanding of your project across sessions through a persistent memory system while continuously improving itself.
 
-MiMo Auto is built in as a free-for-limited-time channel, so you can start with zero configuration. MiMoCode also supports connecting to any mainstream LLM provider API.
+> Built as a fork of [MiMoCode](https://github.com/XiaomiMiMo/MiMo-Code) (itself a fork of OpenCode); adds test-domain expertise on top. Upstream copyright: see LICENSE.
 
 ---
 
 ## Quick Start
 
 ```bash
-# One-line install
-curl -fsSL https://mimo.xiaomi.com/install | bash
-
-# Or install via npm
-npm install -g @mimo-ai/cli
-
-# Run
-mimo
+git clone https://github.com/yyylll1024/coffee.git
+cd coffee
+bun install
+bun run dev
 ```
 
-The first launch guides you through configuration automatically. Supported options:
-- **MiMo Auto (free for a limited time)** — anonymous channel, zero configuration
-- **Xiaomi MiMo Platform** — OAuth login
-- **Import from Claude Code** — migrate existing authentication in one step
-- **Custom Provider** — add any OpenAI-compatible API in the TUI
-
-<details>
-<summary><strong>WSL: clipboard issues</strong></summary>
-
-If you encounter garbled text when copying on WSL, install `xsel`:
-```bash
-sudo apt install xsel
-```
-</details>
+On first launch, configure a model — **coffee does not lock you to any model / provider**: third-party API key (Anthropic / OpenAI / OpenRouter / Gemini…), any OpenAI-compatible endpoint, or import from Claude Code. Use `/connect` and `/models` in the TUI.
 
 ---
 
-## Core Features
+## Features
 
-### Multiple Agents
-
-| Agent | Description |
-|--------|------|
-| **build** | Default. Full tool permissions for development |
-| **plan** | Read-only analysis mode for code exploration and solution design |
-| **compose** | Orchestration mode for specs-driven development and skill-driven workflows |
-
-Press `Tab` to switch between primary agents. Subagents are created by the system as needed.
-
-### Persistent Memory
-
-Cross-session memory powered by SQLite FTS5 full-text search:
-
-- **Project memory** (`MEMORY.md`) — persistent project knowledge, rules, and architecture decisions
-- **Session checkpoint** (`checkpoint.md`) — structured state snapshots maintained automatically by the checkpoint-writer subagent
-- **Scratch notes** (`notes.md`) — temporary note area for agents
-- **Task progress** (`tasks/<id>/progress.md`) — per-task logs
-
-Memory is injected automatically when a session resumes, so the agent does not need to relearn project context.
-
-### Intelligent Context Management
-
-- **Automatic checkpoints** — decides when to save session state based on the model context window
-- **Context reconstruction** — when context approaches the limit, rebuilds it from the latest checkpoint, project memory, task progress, and retained recent messages so the agent can continue the current task
-- **Budgeted injection** — uses a token budget to control how much checkpoint, memory, and notes content enters context, with importance ranking
-
-### Task Tracking
-
-A tree-shaped task system (`T1`, `T1.1`, `T1.2`, …) that integrates automatically with the checkpoint system, so task progress is preserved when sessions resume.
-
-### Subagent System
-
-The primary agent can create subagents on demand. Subagents share the current session context and can work in parallel, with lifecycle tracking, cancellation, and background execution.
-
-### Goal / Stop Condition
-
-The `/goal` command sets a stopping condition for a session. When the agent tries to stop, an independent judge model evaluates the conversation to decide whether the condition is truly satisfied — preventing premature "optimistic stops" during autonomous work.
-
-### Compose Mode
-
-Compose mode provides a structured workflow for specs-driven development. It includes built-in skills for planning, execution, code review, TDD, debugging, verification, and merging — orchestrating the full lifecycle from spec to shipped code.
-
-### Voice Input
-
-Real-time streaming voice input powered by TenVAD and MiMo ASR. Activate with `/voice`, then speak — audio is segmented by pauses and transcribed incrementally into the input. Available for MiMo logged-in users. Requires `sox` (`brew install sox` on macOS, other platforms similar).
-
-<details>
-<summary><strong>WSLg audio setup</strong></summary>
-
-```bash
-sudo apt install -y sox pulseaudio libasound2-plugins
-export PULSE_SERVER=unix:/mnt/wslg/PulseServer
-```
-</details>
-
-<details>
-<summary><strong>SSH remote audio (Mac → remote host)</strong></summary>
-
-```bash
-# Mac (local)
-brew install pulseaudio
-pulseaudio --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1" --exit-idle-time=-1 --daemonize
-# Add to ~/.ssh/config: RemoteForward 4713 127.0.0.1:4713
-
-# Remote host
-apt install -y pulseaudio pulseaudio-utils sox
-export PULSE_SERVER=tcp:127.0.0.1:4713
-# Verify: pactl info
-```
-</details>
-
-### Dream & Distill
-
-- **`/dream`** — scans recent session traces, extracts persistent knowledge into project memory, and removes outdated entries
-- **`/distill`** — discovers repeated manual workflows in recent work and packages high-confidence candidates into reusable skills, subagents, or commands
+- **Multiple agents** — `build` (full access), `plan` (read-only), `compose` (specs-driven orchestration); `Tab` to switch, subagents on demand
+- **Persistent memory** — cross-session memory (SQLite FTS5): project memory, session checkpoints, notes, task progress; auto-injected on resume
+- **Intelligent context management** — automatic checkpoints, context reconstruction, budgeted injection by importance
+- **Task tracking** — tree-shaped tasks integrated with checkpoints
+- **Subagent system** — parallel subagents with lifecycle tracking and background execution
+- **Goal / stop condition** — `/goal` with an independent judge model to prevent premature stops
+- **Compose mode** — built-in skills for planning, execution, code review, TDD, debugging, verification, merging
+- **Dream & Distill** — `/dream` consolidates durable knowledge into memory; `/distill` packages repeated workflows into reusable skills / subagents / commands
 
 ---
 
 ## Configuration
 
-MiMoCode is configured via `.mimocode/mimocode.json` in the project directory (or `~/.config/mimocode/mimocode.json` globally). Key options include:
+Configure via `.mimocode/mimocode.json` (project) or `~/.config/mimocode/mimocode.json` (global): provider/model, agent permissions, checkpoint/memory behavior, MCP servers, keybindings, themes.
 
-- Provider and model selection
-- Agent permissions and custom agents
-- Checkpoint and memory behavior
-- MCP server connections
-- Keybindings and theme
-
-Max Mode (parallel best-of-N reasoning with judge selection) can be enabled via `experimental.maxMode` in the config.
+> The internal config directory keeps the upstream name `.mimocode/` (internal paths not renamed, for clean rebases onto upstream).
 
 ---
 
 ## License
 
-Source code is licensed under the [MIT License](https://github.com/XiaomiMiMo/MiMo-Code/blob/main/LICENSE).
-
-Use of MiMoCode is also subject to the [Use Restrictions](https://github.com/XiaomiMiMo/MiMo-Code/blob/main/USE_RESTRICTIONS.md).
-Use of Xiaomi MiMo-hosted services is subject to the [MiMo Terms of Service](https://platform.xiaomimimo.com/docs/terms/user-agreement).
-Use of the MiMo name, logo, and trademarks is subject to the MiMo Trademark Policy.
+[MIT License](https://github.com/yyylll1024/coffee/blob/main/LICENSE) (including upstream MiMoCode / OpenCode copyright). Use is also subject to the [Use Restrictions](https://github.com/yyylll1024/coffee/blob/main/USE_RESTRICTIONS.md).
