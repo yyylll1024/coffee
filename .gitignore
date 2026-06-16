@@ -42,3 +42,6 @@ tsconfig.tsbuildinfo
 experiment/*.log
 experiment/last-outcome.json
 /experiment
+
+# 本地机密数据（需求/datasheet/gold），运行时用，永不提交
+/local/
